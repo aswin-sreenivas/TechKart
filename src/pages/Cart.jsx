@@ -1,391 +1,605 @@
-import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import axios from "axios";
-import Navbar from "../components/Navbar";
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { ArrowLeft, CheckCircle2, Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react'
+import Navbar from '../components/Navbar'
+import Footer from '../components/Footer'
+import SafeImage from '../components/SafeImage'
+import { useStore } from '../context/StoreContext'
+import { api, formatPrice, getProductTitle } from '../utils/api'
 
+const PAYMENT_METHODS = ['UPI', 'Card', 'Cash on Delivery']
+
+// Shopping cart and checkout page
 function Cart() {
-  const nav = useNavigate();
+  const navigate = useNavigate()
+  const store = useStore()
+  const user = store.user
+  const cartItems = store.cartItems
+  const cartCount = store.cartCount
 
-  const [cart, setCart] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  // Coupon state
+  const [couponInput, setCouponInput] = useState('')
+  const [appliedCoupon, setAppliedCoupon] = useState('')
+  const [couponError, setCouponError] = useState('')
 
-  const currentUser = JSON.parse(localStorage.getItem("user"));
+  // Checkout state
+  const [checkoutOpen, setCheckoutOpen] = useState(false)
+  const [placingOrder, setPlacingOrder] = useState(false)
+  const [placedOrder, setPlacedOrder] = useState(null)
 
-  // FETCH CART
-  useEffect(() => {
-    const fetchCart = async () => {
-      try {
-        if (!currentUser) {
-          setLoading(false);
-          return;
-        }
+  // Shipping form states
+  const [fullName, setFullName] = useState(user && user.name ? user.name : '')
+  const [phone, setPhone] = useState('')
+  const [address, setAddress] = useState('')
+  const [city, setCity] = useState('')
+  const [pincode, setPincode] = useState('')
+  const [paymentMethod, setPaymentMethod] = useState('UPI')
+  const [formError, setFormError] = useState('')
 
-        const response = await axios.get(
-          `http://localhost:3000/users/${currentUser.id}`
-        );
+  // Calculate subtotal using a simple for loop
+  let subtotal = 0
+  for (let i = 0; i < cartItems.length; i++) {
+    const price = Number(cartItems[i].price) || 0
+    const qty = Number(cartItems[i].quantity) || 1
+    subtotal = subtotal + price * qty
+  }
 
-        setCart(response.data.cart || []);
-      } catch (err) {
-        console.log(err);
-        setError("Unable to load your cart.");
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchCart();
-  }, []);
-
-  // UPDATE CART
-  const updateCart = async (updatedCart) => {
-    try {
-      const response = await axios.patch(
-        `http://localhost:3000/users/${currentUser.id}`,
-        { cart: updatedCart }
-      );
-
-      setCart(response.data.cart || []);
-
-      localStorage.setItem(
-        "user",
-        JSON.stringify({
-          ...currentUser,
-          cart: response.data.cart || [],
-        })
-      );
-    } catch (err) {
-      console.log(err);
-      alert("Unable to update cart.");
+  // Apply 10% coupon discount (max 5000)
+  let discount = 0
+  if (appliedCoupon === 'TECH10') {
+    discount = Math.round(subtotal * 0.1)
+    if (discount > 5000) {
+      discount = 5000
     }
-  };
+  }
+  let total = subtotal - discount
+  if (total < 0) {
+    total = 0
+  }
 
-  // INCREASE QUANTITY
-  const increaseQuantity = (id) => {
-    const updatedCart = cart.map((item) =>
-      item.id === id ? { ...item, quantity: item.quantity + 1 } : item
-    );
+  function handleApplyCoupon(e) {
+    e.preventDefault()
+    const code = couponInput.trim().toUpperCase()
+    if (!code) {
+      setCouponError('Enter a promo code.')
+      return
+    }
+    if (code === 'TECH10') {
+      setAppliedCoupon('TECH10')
+      setCouponError('')
+      store.notify('Promo code TECH10 applied (10% off, up to ₹5,000).')
+    } else {
+      setAppliedCoupon('')
+      setCouponError('Invalid code. Try TECH10.')
+    }
+  }
 
-    updateCart(updatedCart);
-  };
+  // Save order into db.json / localStorage and clear the user cart
+  async function handlePlaceOrder(e) {
+    e.preventDefault()
+    setFormError('')
 
-  // DECREASE QUANTITY
-  const decreaseQuantity = (id) => {
-    const updatedCart = cart
-      .map((item) =>
-        item.id === id ? { ...item, quantity: item.quantity - 1 } : item
-      )
-      .filter((item) => item.quantity > 0);
+    const cleanPin = pincode.trim()
+    if (
+      !fullName.trim() ||
+      !phone.trim() ||
+      !address.trim() ||
+      !city.trim() ||
+      cleanPin.length !== 6 ||
+      isNaN(Number(cleanPin))
+    ) {
+      setFormError('Fill all fields and enter a 6-digit PIN code.')
+      return
+    }
 
-    updateCart(updatedCart);
-  };
+    const orderItems = []
+    for (let i = 0; i < cartItems.length; i++) {
+      const item = cartItems[i]
+      orderItems.push({
+        id: item.id,
+        name: getProductTitle(item),
+        category: item.category,
+        price: Number(item.price) || 0,
+        quantity: Number(item.quantity) || 1,
+        image: item.image || '',
+      })
+    }
 
-  // REMOVE PRODUCT
-  const removeProduct = (id) => {
-    updateCart(cart.filter((item) => item.id !== id));
-  };
+    try {
+      setPlacingOrder(true)
+      const orderPayload = {
+        id: 'TK-' + Math.floor(1050 + Math.random() * 8900),
+        userId: user.id,
+        customerName: user.name,
+        customerEmail: user.email,
+        shippingAddress: {
+          fullName: fullName.trim(),
+          phone: phone.trim(),
+          address: address.trim(),
+          city: city.trim(),
+          pincode: cleanPin,
+        },
+        paymentMethod: paymentMethod,
+        items: orderItems,
+        subtotal: subtotal,
+        discount: discount,
+        shipping: 0,
+        total: total,
+        coupon: appliedCoupon || '',
+        status: 'Pending',
+        createdAt: new Date().toISOString(),
+      }
 
-  // CALCULATIONS
-  const subtotal = cart.reduce(
-    (total, item) => total + Number(item.price) * item.quantity,
-    0
-  );
+      const res = await api.post('/orders', orderPayload)
+      const savedOrder = res.data
+      await store.clearCart()
+      setPlacedOrder(savedOrder)
+      setCheckoutOpen(false)
+      setAppliedCoupon('')
+      setCouponInput('')
+      store.notify('Order ' + savedOrder.id + ' placed.')
+    } catch {
+      setFormError('Could not place order.')
+    } finally {
+      setPlacingOrder(false)
+    }
+  }
 
-  const totalItems = cart.reduce((total, item) => total + item.quantity, 0);
-
-  const formatPrice = (value) => `₹${Number(value).toLocaleString("en-IN")}`;
-
-  // LOGIN CHECK
-  if (!currentUser && !loading) {
+  // Ask user to log in if not signed in
+  if (!user) {
     return (
-      <div className="min-h-screen bg-[#f5f7fc]">
+      <div className="flex min-h-screen flex-col bg-[#F8F9FB]">
         <Navbar />
-
-        <div className="max-w-md mx-auto px-5 py-28 text-center">
-          <div className="w-20 h-20 mx-auto rounded-full bg-blue-100 flex items-center justify-center text-3xl">
-            🛒
+        <main className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center px-5 py-24 text-center">
+          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-slate-100 text-slate-600">
+            <ShoppingBag className="h-7 w-7" />
           </div>
-
-          <h1 className="text-2xl font-extrabold text-slate-900 mt-6">
-            Login required
+          <h1 className="mt-5 font-display text-2xl font-bold text-slate-900">
+            Sign in to view your cart
           </h1>
-
-          <p className="text-slate-500 mt-2">
-            Please log in to view your shopping cart.
-          </p>
-
+          <p className="mt-2 text-sm text-slate-600">Log in to see items in your cart.</p>
           <button
-            onClick={() => nav("/login")}
-            className="mt-7 px-8 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl transition shadow-lg shadow-blue-600/20"
+            type="button"
+            onClick={function () {
+              navigate('/login')
+            }}
+            className="mt-6 h-11 rounded-lg bg-slate-900 px-6 text-sm font-semibold text-white hover:bg-blue-700"
           >
-            Login now
+            Sign In
           </button>
-        </div>
+        </main>
+        <Footer />
       </div>
-    );
+    )
+  }
+
+  // Show receipt after placing an order
+  if (placedOrder) {
+    const shippingName =
+      placedOrder.shippingAddress && placedOrder.shippingAddress.fullName
+        ? placedOrder.shippingAddress.fullName
+        : placedOrder.customerName
+
+    return (
+      <div className="flex min-h-screen flex-col bg-[#F8F9FB]">
+        <Navbar />
+        <main className="mx-auto w-full max-w-2xl flex-1 px-5 py-16 sm:px-8">
+          <div className="rounded-2xl border border-slate-200 bg-white p-8">
+            <div className="flex items-center gap-3 text-emerald-700">
+              <CheckCircle2 className="h-7 w-7 shrink-0" />
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide">Order Confirmed</p>
+                <h1 className="font-display text-2xl font-bold text-slate-900">
+                  Thank you, {shippingName}
+                </h1>
+              </div>
+            </div>
+
+            <p className="mt-4 text-sm text-slate-600">
+              Order <span className="font-mono font-semibold text-slate-900">{placedOrder.id}</span> placed. Payment: {placedOrder.paymentMethod}.
+            </p>
+
+            <div className="mt-6 divide-y divide-slate-100 border-y border-slate-200">
+              {placedOrder.items.map(function (item) {
+                return (
+                  <div key={item.id} className="flex items-center justify-between gap-4 py-3 text-sm">
+                    <div className="min-w-0">
+                      <p className="truncate font-medium text-slate-900">{item.name}</p>
+                      <p className="text-xs text-slate-500">
+                        Qty {item.quantity} × {formatPrice(item.price)}
+                      </p>
+                    </div>
+                    <p className="shrink-0 font-semibold text-slate-900">
+                      {formatPrice(item.price * item.quantity)}
+                    </p>
+                  </div>
+                )
+              })}
+            </div>
+
+            <div className="mt-4 space-y-2 text-sm">
+              {placedOrder.discount > 0 && (
+                <div className="flex justify-between text-emerald-700">
+                  <span>Discount ({placedOrder.coupon})</span>
+                  <span>−{formatPrice(placedOrder.discount)}</span>
+                </div>
+              )}
+              <div className="flex justify-between text-base font-bold text-slate-900">
+                <span>Total Paid / Due</span>
+                <span>{formatPrice(placedOrder.total)}</span>
+              </div>
+            </div>
+
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link
+                to="/orders"
+                className="inline-flex h-11 items-center rounded-lg bg-slate-900 px-5 text-sm font-semibold text-white hover:bg-blue-700"
+              >
+                View My Orders
+              </Link>
+              <Link
+                to="/"
+                className="inline-flex h-11 items-center rounded-lg border border-slate-300 px-5 text-sm font-semibold text-slate-800 hover:bg-slate-50"
+              >
+                Continue Shopping
+              </Link>
+            </div>
+          </div>
+        </main>
+        <Footer />
+      </div>
+    )
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#f5f7fc]">
+    <div className="flex min-h-screen flex-col bg-[#F8F9FB]">
       <Navbar />
-      {/* MAIN CONTAINER */}
-      <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-10 md:py-12">
-        {/* HEADER */}
-        <div className="flex items-end justify-between gap-4 mb-8">
+
+      <main className="mx-auto w-full max-w-7xl flex-1 px-5 py-10 sm:px-8">
+        <div className="flex items-end justify-between gap-4 border-b border-slate-200 pb-6">
           <div>
-            <h1 className="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight">
+            <h1 className="font-display text-3xl font-bold tracking-tight text-slate-900">
               Shopping Cart
             </h1>
-            <p className="text-slate-500 mt-1.5 text-sm md:text-base">
-              Review your items before checkout.
+            <p className="mt-1 text-sm text-slate-600">
+              {cartCount} {cartCount === 1 ? 'item' : 'items'} in your cart
             </p>
           </div>
-
-          {cart.length > 0 && (
-            <div className="shrink-0 flex items-center gap-2 bg-white border border-slate-200 rounded-xl px-4 py-2.5">
-              <span className="text-slate-500 text-sm">Items</span>
-              <span className="text-blue-600 font-extrabold text-lg leading-none">
-                {totalItems}
-              </span>
-            </div>
+          {cartItems.length > 0 && (
+            <button
+              type="button"
+              onClick={store.clearCart}
+              className="text-xs font-semibold text-slate-500 hover:text-rose-600"
+            >
+              Clear cart
+            </button>
           )}
         </div>
 
-        {/* LOADING */}
-        {loading && (
-          <div className="bg-white rounded-2xl py-20 text-center border border-slate-200">
-            <div className="w-10 h-10 border-4 border-blue-100 border-t-blue-600 rounded-full animate-spin mx-auto mb-4"></div>
-            <p className="text-slate-500 font-medium">Loading your cart...</p>
-          </div>
-        )}
-
-        {/* ERROR */}
-        {error && (
-          <div className="bg-red-50 border border-red-200 text-red-600 rounded-xl p-5 text-center">
-            {error}
-          </div>
-        )}
-
-        {/* EMPTY CART */}
-        {!loading && !error && cart.length === 0 && (
-          <div className="bg-white border border-slate-200 rounded-2xl px-6 py-16 md:py-20 text-center">
-            <div className="w-24 h-24 rounded-full bg-blue-50 flex items-center justify-center mx-auto">
-              <span className="text-4xl">🛒</span>
-            </div>
-
-            <h2 className="text-2xl font-extrabold text-slate-900 mt-6">
+        {cartItems.length === 0 ? (
+          <div className="mt-8 rounded-2xl border border-slate-200 bg-white px-6 py-20 text-center">
+            <ShoppingBag className="mx-auto h-10 w-10 text-slate-300" />
+            <h2 className="mt-4 font-display text-xl font-bold text-slate-900">
               Your cart is empty
             </h2>
-
-            <p className="text-slate-500 mt-2 max-w-sm mx-auto">
-              Add a product to see it here.
-            </p>
-
+            <p className="mt-1.5 text-sm text-slate-600">Add some products to get started.</p>
             <Link
               to="/"
-              className="inline-flex items-center justify-center mt-7 bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-xl font-bold transition shadow-lg shadow-blue-600/20"
+              className="mt-6 inline-flex h-11 items-center rounded-lg bg-slate-900 px-6 text-sm font-semibold text-white hover:bg-blue-700"
             >
-              Continue shopping
+              Shop Now
             </Link>
           </div>
-        )}
+        ) : (
+          <div className="mt-8 grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+            <section className="lg:col-span-8">
+              {!checkoutOpen ? (
+                <div className="divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white">
+                  {cartItems.map(function (item) {
+                    const title = getProductTitle(item)
+                    const qty = Number(item.quantity) || 1
+                    const unit = Number(item.price) || 0
 
-        {/* CART CONTENT */}
-        {!loading && !error && cart.length > 0 && (
-          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_360px] gap-8 items-start">
-            {/* PRODUCT LIST */}
-            <section>
-              <div className="flex items-center justify-between mb-4 px-1">
-                <h2 className="font-bold text-slate-800 text-lg">Cart items</h2>
-                <span className="text-sm text-slate-400">
-                  {cart.length} {cart.length === 1 ? "product" : "products"}
-                </span>
-              </div>
-
-              <div className="space-y-4">
-                {cart.map((item) => (
-                  <article
-                    key={item.id}
-                    className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row gap-4 sm:gap-6"
-                  >
-                    {/* IMAGE */}
-                    <Link
-                      to={`/product/${item.id}`}
-                      className="w-full sm:w-32 h-40 sm:h-32 shrink-0 bg-slate-50 rounded-xl flex items-center justify-center p-3"
-                    >
-                      <img
-                        src={item.image}
-                        alt={item.name}
-                        className="w-full h-full object-contain"
-                      />
-                    </Link>
-
-                    {/* DETAILS */}
-                    <div className="flex-1 min-w-0 flex flex-col justify-between gap-4">
-                      <div>
-                        <p className="text-xs text-blue-600 font-semibold">
-                          {item.category}
-                        </p>
-
-                        <Link to={`/product/${item.id}`}>
-                          <h3 className="text-base sm:text-lg font-bold text-slate-900 mt-1 leading-snug line-clamp-2 hover:text-blue-600 transition">
-                            {item.name}
-                          </h3>
+                    return (
+                      <article
+                        key={item.id}
+                        className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center"
+                      >
+                        <Link
+                          to={'/product/' + item.id}
+                          className="h-24 w-full shrink-0 overflow-hidden rounded-xl bg-slate-100 sm:w-28"
+                        >
+                          <SafeImage
+                            src={item.image}
+                            alt={title}
+                            category={item.category}
+                            className="h-full w-full object-cover"
+                          />
                         </Link>
 
-                        <p className="text-sm text-slate-500 mt-1.5">
-                          {formatPrice(item.price)} each
-                        </p>
-                      </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-xs text-slate-500">{item.category}</p>
+                          <Link
+                            to={'/product/' + item.id}
+                            className="mt-0.5 block truncate text-base font-semibold text-slate-900 hover:text-blue-700"
+                          >
+                            {title}
+                          </Link>
+                          <p className="mt-1 text-sm text-slate-500">{formatPrice(unit)} each</p>
+                        </div>
 
-                      {/* QUANTITY */}
-                      <div className="inline-flex items-center self-start border border-slate-200 rounded-lg overflow-hidden">
-                        <button
-                          onClick={() => decreaseQuantity(item.id)}
-                          aria-label={`Decrease quantity of ${item.name}`}
-                          className="w-9 h-9 flex items-center justify-center bg-slate-50 hover:bg-blue-50 text-slate-700 hover:text-blue-600 font-bold text-lg transition"
-                        >
-                          −
-                        </button>
+                        <div className="flex items-center justify-between gap-5 sm:justify-end">
+                          <div className="inline-flex items-center rounded-lg border border-slate-200">
+                            <button
+                              type="button"
+                              onClick={function () {
+                                store.updateCartQuantity(item.id, qty - 1)
+                              }}
+                              aria-label="Decrease"
+                              className="flex h-9 w-9 items-center justify-center text-slate-600 hover:bg-slate-50"
+                            >
+                              <Minus className="h-3.5 w-3.5" />
+                            </button>
+                            <span className="w-8 text-center text-sm font-semibold">{qty}</span>
+                            <button
+                              type="button"
+                              onClick={function () {
+                                store.updateCartQuantity(item.id, qty + 1)
+                              }}
+                              aria-label="Increase"
+                              className="flex h-9 w-9 items-center justify-center text-slate-600 hover:bg-slate-50"
+                            >
+                              <Plus className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
 
-                        <span className="w-10 text-center text-sm font-bold text-slate-800">
-                          {item.quantity}
-                        </span>
+                          <p className="w-24 text-right text-sm font-bold text-slate-900">
+                            {formatPrice(unit * qty)}
+                          </p>
 
-                        <button
-                          onClick={() => increaseQuantity(item.id)}
-                          aria-label={`Increase quantity of ${item.name}`}
-                          className="w-9 h-9 flex items-center justify-center bg-slate-50 hover:bg-blue-50 text-slate-700 hover:text-blue-600 font-bold text-lg transition"
-                        >
-                          +
-                        </button>
-                      </div>
+                          <button
+                            type="button"
+                            onClick={function () {
+                              store.removeFromCart(item.id)
+                            }}
+                            aria-label="Remove"
+                            className="rounded-lg p-2 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+                      </article>
+                    )
+                  })}
+                </div>
+              ) : (
+                <form
+                  id="checkout-form"
+                  onSubmit={handlePlaceOrder}
+                  className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8"
+                >
+                  <button
+                    type="button"
+                    onClick={function () {
+                      setCheckoutOpen(false)
+                    }}
+                    className="mb-5 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900"
+                  >
+                    <ArrowLeft className="h-3.5 w-3.5" />
+                    Back to cart items
+                  </button>
+
+                  <h2 className="font-display text-xl font-bold text-slate-900">
+                    Delivery Details
+                  </h2>
+                  <p className="mt-1 text-sm text-slate-600">
+                    Enter shipping details and payment method.
+                  </p>
+
+                  {formError && (
+                    <div className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+                      {formError}
                     </div>
+                  )}
 
-                    {/* TOTAL AND REMOVE */}
-                    <div className="sm:w-32 flex sm:flex-col items-center sm:items-end justify-between border-t sm:border-t-0 border-slate-100 pt-3 sm:pt-0">
-                      <div className="sm:text-right">
-                        <p className="text-xs text-slate-400">Item total</p>
-                        <p className="font-extrabold text-slate-900 text-lg mt-0.5">
-                          {formatPrice(Number(item.price) * item.quantity)}
-                        </p>
-                      </div>
-
-                      <button
-                        onClick={() => removeProduct(item.id)}
-                        className="text-red-500 hover:text-red-700 hover:bg-red-50 px-3 py-1.5 -mr-3 rounded-lg text-sm font-semibold transition"
-                      >
-                        Remove
-                      </button>
+                  <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div>
+                      <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+                        Full Name
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={fullName}
+                        onChange={function (e) {
+                          setFullName(e.target.value)
+                        }}
+                        placeholder="Your full name"
+                        className="h-10 w-full rounded-lg border border-slate-200 px-3.5 text-sm focus:border-blue-600 focus:outline-none"
+                      />
                     </div>
-                  </article>
-                ))}
-              </div>
+                    <div>
+                      <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+                        Phone Number
+                      </label>
+                      <input
+                        type="tel"
+                        required
+                        value={phone}
+                        onChange={function (e) {
+                          setPhone(e.target.value)
+                        }}
+                        placeholder="+91 98765 43210"
+                        className="h-10 w-full rounded-lg border border-slate-200 px-3.5 text-sm focus:border-blue-600 focus:outline-none"
+                      />
+                    </div>
+                    <div className="sm:col-span-2">
+                      <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+                        Street Address
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={address}
+                        onChange={function (e) {
+                          setAddress(e.target.value)
+                        }}
+                        placeholder="Flat, building, street name"
+                        className="h-10 w-full rounded-lg border border-slate-200 px-3.5 text-sm focus:border-blue-600 focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+                        City
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={city}
+                        onChange={function (e) {
+                          setCity(e.target.value)
+                        }}
+                        placeholder="City"
+                        className="h-10 w-full rounded-lg border border-slate-200 px-3.5 text-sm focus:border-blue-600 focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+                        PIN Code (6 digits)
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        maxLength={6}
+                        value={pincode}
+                        onChange={function (e) {
+                          setPincode(e.target.value)
+                        }}
+                        placeholder="682016"
+                        className="h-10 w-full rounded-lg border border-slate-200 px-3.5 text-sm focus:border-blue-600 focus:outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="mt-6 border-t border-slate-100 pt-6">
+                    <p className="text-xs font-semibold text-slate-700">Payment Method</p>
+                    <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                      {PAYMENT_METHODS.map(function (method) {
+                        let btnClass = 'h-11 rounded-lg border px-4 text-sm font-semibold '
+                        if (paymentMethod === method) {
+                          btnClass = btnClass + 'border-blue-700 bg-blue-50 text-blue-800'
+                        } else {
+                          btnClass = btnClass + 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                        }
+
+                        return (
+                          <button
+                            key={method}
+                            type="button"
+                            onClick={function () {
+                              setPaymentMethod(method)
+                            }}
+                            className={btnClass}
+                          >
+                            {method}
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </div>
+                </form>
+              )}
 
               <Link
                 to="/"
-                className="inline-flex items-center gap-2 text-blue-600 hover:text-blue-800 font-semibold text-sm mt-6"
+                className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900"
               >
-                <span>←</span>
+                <ArrowLeft className="h-4 w-4" />
                 Continue shopping
               </Link>
             </section>
 
-            {/* ORDER SUMMARY */}
-            <aside className="lg:sticky lg:top-24">
-              <div className="bg-white border border-slate-200 rounded-2xl p-6">
-                <div className="flex items-center justify-between pb-4 border-b border-slate-100">
-                  <h2 className="text-lg font-extrabold text-slate-900">
-                    Order summary
-                  </h2>
-                  <span className="text-slate-500 text-sm">
-                    {totalItems} {totalItems === 1 ? "item" : "items"}
-                  </span>
-                </div>
+            <aside className="rounded-2xl border border-slate-200 bg-white p-6 lg:col-span-4">
+              <h2 className="font-display text-lg font-bold text-slate-900">Order Summary</h2>
 
-                <dl className="space-y-4 mt-5 text-sm">
-                  <div className="flex justify-between">
-                    <dt className="text-slate-500">Subtotal</dt>
-                    <dd className="font-bold text-slate-800">
-                      {formatPrice(subtotal)}
-                    </dd>
-                  </div>
-
-                  <div className="flex justify-between">
-                    <dt className="text-slate-500">Delivery</dt>
-                    <dd className="font-bold text-green-600">Free</dd>
-                  </div>
-
-                  <div className="flex justify-between">
-                    <dt className="text-slate-500">Discount</dt>
-                    <dd className="font-bold text-slate-800">₹0</dd>
-                  </div>
-                </dl>
-
-                <div className="border-t border-dashed border-slate-200 mt-5 pt-5">
-                  <div className="flex justify-between items-center">
-                    <span className="font-bold text-slate-900">Total</span>
-                    <span className="text-2xl font-extrabold text-blue-600">
-                      {formatPrice(subtotal)}
-                    </span>
-                  </div>
-
-                  <p className="text-xs text-slate-400 mt-1.5">
-                    Inclusive of all listed product prices.
-                  </p>
-                </div>
-
+              <form onSubmit={handleApplyCoupon} className="mt-5 flex gap-2">
+                <input
+                  type="text"
+                  value={couponInput}
+                  onChange={function (e) {
+                    setCouponInput(e.target.value)
+                  }}
+                  placeholder="Promo code (TECH10)"
+                  className="h-10 min-w-0 flex-1 rounded-lg border border-slate-200 px-3 text-xs font-medium uppercase focus:border-blue-600 focus:outline-none"
+                />
                 <button
-                  onClick={() => alert("Checkout functionality coming soon!")}
-                  className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 rounded-xl mt-6 transition shadow-lg shadow-blue-600/20"
+                  type="submit"
+                  className="h-10 shrink-0 rounded-lg border border-slate-300 px-3.5 text-xs font-semibold text-slate-800 hover:bg-slate-50"
                 >
-                  Proceed to checkout
+                  Apply
                 </button>
+              </form>
+              {couponError && <p className="mt-1.5 text-xs text-rose-600">{couponError}</p>}
+              {appliedCoupon && (
+                <p className="mt-1.5 text-xs font-medium text-emerald-700">
+                  {appliedCoupon} applied — saving {formatPrice(discount)}
+                </p>
+              )}
 
-                <div className="flex items-center justify-center gap-2 mt-4 text-xs text-slate-400">
-                  <span></span>
-                  <span>Secure shopping</span>
+              <dl className="mt-6 space-y-3 border-t border-slate-100 pt-5 text-sm">
+                <div className="flex justify-between">
+                  <dt className="text-slate-600">Subtotal</dt>
+                  <dd className="font-semibold text-slate-900">{formatPrice(subtotal)}</dd>
                 </div>
+                <div className="flex justify-between">
+                  <dt className="text-slate-600">Shipping</dt>
+                  <dd className="font-semibold text-emerald-700">Free</dd>
+                </div>
+                {discount > 0 && (
+                  <div className="flex justify-between">
+                    <dt className="text-emerald-700">Promo Discount</dt>
+                    <dd className="font-semibold text-emerald-700">−{formatPrice(discount)}</dd>
+                  </div>
+                )}
+              </dl>
+
+              <div className="mt-5 flex items-baseline justify-between border-t border-slate-200 pt-5">
+                <span className="text-sm font-semibold text-slate-900">Total</span>
+                <span className="font-display text-2xl font-extrabold text-slate-900">
+                  {formatPrice(total)}
+                </span>
               </div>
 
-              {/* DELIVERY INFO */}
-              <div className="mt-4 bg-blue-50 border border-blue-100 rounded-xl px-4 py-3 flex items-center gap-3">
-                <span className="text-xl"></span>
-                <div>
-                  <p className="text-sm font-bold text-blue-900">
-                    
-                  </p>
-                  <p className="text-xs text-blue-700 mt-0.5">
-                  </p>
-                </div>
-              </div>
+              {!checkoutOpen ? (
+                <button
+                  type="button"
+                  onClick={function () {
+                    setCheckoutOpen(true)
+                  }}
+                  className="mt-6 h-11 w-full rounded-lg bg-slate-900 text-sm font-semibold text-white hover:bg-blue-700"
+                >
+                  Proceed to Checkout
+                </button>
+              ) : (
+                <button
+                  type="submit"
+                  form="checkout-form"
+                  disabled={placingOrder}
+                  className="mt-6 h-11 w-full rounded-lg bg-blue-700 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-60"
+                >
+                  {placingOrder ? 'Placing Order...' : 'Place Order (' + formatPrice(total) + ')'}
+                </button>
+              )}
+
+              <p className="mt-3 text-center text-xs text-slate-500">7-day returns</p>
             </aside>
           </div>
         )}
       </main>
 
-
-
-      {/* FOOTER */}
-      <footer className="bg-[#102b55] text-white mt-12">
-        <div className="max-w-6xl mx-auto px-5 py-10 text-center">
-          <h2 className="text-2xl font-extrabold tracking-tight">
-            TechKart<span className="text-blue-400">.</span>
-          </h2>
-
-          <p className="text-slate-300 text-sm mt-2">
-            Your destination for the latest technology.
-          </p>
-
-          <div className="w-12 h-1 bg-blue-500 rounded-full mx-auto mt-5"></div>
-
-          <p className="text-slate-400 text-xs mt-5">
-            © 2026 TechKart. All rights reserved.
-          </p>
-        </div>
-      </footer>
+      <Footer />
     </div>
-  );
+  )
 }
 
-export default Cart;
+export default Cart

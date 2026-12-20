@@ -1,16 +1,105 @@
-# React + Vite
+# TechKart
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+TechKart is an electronics e-commerce web app built with React, Vite, Tailwind CSS, and `db.json`.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+**User Side**
+- Home page with categories, search, and sorting
+- Separate category pages (`/mobiles`, `/laptops`, `/audio`, `/watches`, `/accessories`)
+- Product detail page with quantity selector and related items
+- Cart with quantity update, coupon (`TECH10` for 10% off up to ₹5,000), and checkout form
+- Wishlist with move-to-cart option
+- Order history page (`/orders`) with cancel option for pending orders
+- Login and Register pages
 
-## React Compiler
+**Admin Side (`/admin`)**
+- Dashboard with basic stats and recent orders
+- Manage products (add, edit, delete, search, filter, export CSV)
+- Manage orders (update status, view details, export CSV)
+- Manage users (change role, block/unblock, delete)
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Folder Structure
 
-## Expanding the ESLint configuration
+```text
+├── db.json
+├── vite.config.js
+├── public/favicon.svg
+└── src/
+    ├── App.jsx
+    ├── main.jsx
+    ├── index.css
+    ├── context/StoreContext.jsx
+    ├── utils/
+    │   ├── api.js
+    │   └── media.js
+    ├── components/
+    │   ├── Navbar.jsx
+    │   ├── Footer.jsx
+    │   ├── ProductCard.jsx
+    │   ├── Productview.jsx
+    │   ├── SafeImage.jsx
+    │   ├── ConfirmDialog.jsx
+    │   └── ToastContainer.jsx
+    ├── pages/
+    │   ├── Home.jsx
+    │   ├── Mobile.jsx
+    │   ├── Laptop.jsx
+    │   ├── Audio.jsx
+    │   ├── Watches.jsx
+    │   ├── Accessories.jsx
+    │   ├── Cart.jsx
+    │   ├── Wishlist.jsx
+    │   ├── Orders.jsx
+    │   ├── Login.jsx
+    │   └── Register.jsx
+    └── admin/
+        ├── components/
+        │   ├── Navbar.jsx
+        │   └── Sidebar.jsx
+        └── Pages/
+            ├── Adminroute.jsx
+            ├── AdminLayout.jsx
+            ├── Dashboard.jsx
+            ├── ViewProducts.jsx
+            ├── ManageOrders.jsx
+            └── ManageUsers.jsx
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## How to Run
+
+1. Install packages:
+   ```bash
+   npm install
+   ```
+
+2. Start the app:
+   ```bash
+   npm run dev
+   ```
+   Open `http://localhost:3000`.
+
+By default, `src/utils/api.js` loads data from `db.json` and saves updates in `localStorage` (`techkart_db_v1`).
+
+### Optional: Run with `json-server`
+If you want changes saved directly to `db.json`:
+
+1. Terminal 1:
+   ```bash
+   npm run server
+   ```
+2. Terminal 2:
+   ```bash
+   VITE_API_URL=http://localhost:3001 npm run dev
+   ```
+   (Windows PowerShell: `$env:VITE_API_URL="http://localhost:3001"; npm run dev`)
+
+### Sample Login
+Check `db.json` under `users` for the sample user and admin email/password.
+
+### Other Commands
+```bash
+npm run build
+npm run preview
+npm run lint
+```

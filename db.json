@@ -451,5 +451,113 @@
       "id": "Ew_YIwRDdZs"
     }
   ],
-  "$schema": "./node_modules/json-server/schema.json"
+  "orders": [
+    {
+      "id": "TK-1041",
+      "userId": "1",
+      "customerName": "Aswin",
+      "customerEmail": "aswin@gmail.com",
+      "shippingAddress": {
+        "fullName": "Aswin Sreenivas",
+        "phone": "+91 98470 11223",
+        "address": "42 MG Road, Ernakulam",
+        "city": "Kochi",
+        "pincode": "682016"
+      },
+      "paymentMethod": "UPI",
+      "items": [
+        {
+          "id": "3",
+          "name": "iPhone 15",
+          "category": "Mobiles",
+          "price": 59999,
+          "quantity": 1,
+          "image": "https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=600"
+        },
+        {
+          "id": "41",
+          "name": "Logitech Wireless Mouse",
+          "category": "Accessories",
+          "price": 999,
+          "quantity": 1,
+          "image": "https://images.unsplash.com/photo-1527814050087-3793815479db?w=600"
+        }
+      ],
+      "subtotal": 60998,
+      "discount": 0,
+      "shipping": 0,
+      "total": 60998,
+      "status": "Delivered",
+      "createdAt": "2026-12-12T09:15:00.000Z"
+    },
+    {
+      "id": "TK-1042",
+      "userId": "8iWfPB7IIIc",
+      "customerName": "Arjun",
+      "customerEmail": "Arjun@gmail.com",
+      "shippingAddress": {
+        "fullName": "Arjun Nair",
+        "phone": "+91 99450 88776",
+        "address": "18 Indiranagar 100 Feet Rd",
+        "city": "Bengaluru",
+        "pincode": "560038"
+      },
+      "paymentMethod": "Card",
+      "items": [
+        {
+          "id": "13",
+          "name": "MacBook Air M3",
+          "category": "Laptops",
+          "price": 99999,
+          "quantity": 1,
+          "image": "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=600"
+        }
+      ],
+      "subtotal": 99999,
+      "discount": 5000,
+      "shipping": 0,
+      "total": 94999,
+      "coupon": "TECH10",
+      "status": "Shipped",
+      "createdAt": "2026-12-16T14:40:00.000Z"
+    },
+    {
+      "id": "TK-1043",
+      "userId": "1",
+      "customerName": "Aswin",
+      "customerEmail": "aswin@gmail.com",
+      "shippingAddress": {
+        "fullName": "Aswin Sreenivas",
+        "phone": "+91 98470 11223",
+        "address": "42 MG Road, Ernakulam",
+        "city": "Kochi",
+        "pincode": "682016"
+      },
+      "paymentMethod": "Cash on Delivery",
+      "items": [
+        {
+          "id": "21",
+          "name": "Sony WH-1000XM5",
+          "category": "Audio",
+          "price": 24999,
+          "quantity": 1,
+          "image": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600"
+        },
+        {
+          "id": "31",
+          "name": "Apple Watch Series 10",
+          "category": "Watches",
+          "price": 46999,
+          "quantity": 1,
+          "image": "https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=600"
+        }
+      ],
+      "subtotal": 71998,
+      "discount": 0,
+      "shipping": 0,
+      "total": 71998,
+      "status": "Pending",
+      "createdAt": "2026-12-18T18:22:00.000Z"
+    }
+  ]
 }

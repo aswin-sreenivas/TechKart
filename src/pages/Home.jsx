@@ -1,232 +1,278 @@
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { ArrowRight, ShieldCheck, Truck, RotateCcw, CreditCard } from 'lucide-react'
+import Navbar from '../components/Navbar'
+import Footer from '../components/Footer'
+import ProductCard from '../components/ProductCard'
+import { useStore } from '../context/StoreContext'
+import { CATEGORY_LIST, HERO_IMAGE } from '../utils/media'
+import { getProductTitle } from '../utils/api'
 
-import { useEffect, useState } from "react";
-import axios from "axios";
-import { Link } from "react-router-dom";
-import Navbar from "../components/Navbar";
-import ProductCard from "../components/ProductCard";
-import "../styles/Home.css";
+const FILTER_TABS = ['All', 'Mobiles', 'Laptops', 'Audio', 'Watches', 'Accessories']
 
-function Home() {
-
-  const [products, setProducts] = useState([]);
-  const [sortBy, setSortBy] = useState("default");
-
-  const banners = [
-    {
-      title: "Big Tech Sale",
-      subtitle: "Upgrade your technology",
-      offer: "Up to 40% OFF",
-      image: "https://images.unsplash.com/photo-1498049794561-7780e7231661?w=1400"
-    },
-    {
-      title: "Gaming Zone",
-      subtitle: "Level up your gaming",
-      offer: "Starting ₹999",
-      image: "https://images.unsplash.com/photo-1593305841991-05c297ba4575?w=1400"
-    },
-    {
-      title: "Latest Smartphones",
-      subtitle: "Discover the latest models",
-      offer: "Explore Now",
-      image: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=1400"
-    }
-  ];
-
-  const categories = [
-    { name: "Mobiles", image: "https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=400", link: "/mobile" },
-    { name: "Laptops", image: "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=400", link: "/laptops" },
-    { name: "Gaming", image: "https://images.unsplash.com/photo-1593305841991-05c297ba4575?w=400", link: "/laptops" },
-    { name: "Audio", image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400", link: "/audio" },
-    { name: "Watches", image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400", link: "/watches" },
-    { name: "Cameras", image: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=400", link: "/cameras" },
-    { name: "Tablets", image: "https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=400", link: "/tablets" },
-    { name: "Accessories", image: "https://images.unsplash.com/photo-1527814050087-3793815479db?w=400", link: "/accessories" }
-  ];
-
-  useEffect(() => {
-    axios.get("http://localhost:3000/products")
-      .then((response) => {
-        setProducts(response.data);
-      })
-      .catch((error) => {
-        console.log("Product fetching error:", error);
-      });
-  }, []);
-
-  // SORT PRODUCTS
-  const sortedProducts = [...products].sort((a, b) => {
-
-    switch (sortBy) {
-
-      case "low-high":
-        return Number(a.price) - Number(b.price);
-
-      case "high-low":
-        return Number(b.price) - Number(a.price);
-
-      case "a-z":
-        return a.title.localeCompare(b.title);
-
-      case "z-a":
-        return b.title.localeCompare(a.title);
-
-      case "latest":
-        return products.indexOf(b) - products.indexOf(a);
-
-      default:
-        return 0;
-    }
-
-  });
-
-  const latestProducts = [...products].reverse();
-
-  return (
-    <div className="home">
-
-      <Navbar />
-
-      {/* HERO BANNERS */}
-      <section className="banner-section">
-        <div className="banner-scroll">
-
-          {banners.map((banner, index) => (
-            <div
-              key={index}
-              className="banner-card"
-              style={{ backgroundImage: `url(${banner.image})` }}
-            >
-              <div className="banner-overlay"></div>
-
-              <div className="banner-content">
-                <h1>{banner.title}</h1>
-                <p>{banner.subtitle}</p>
-                <h2>{banner.offer}</h2>
-
-                <Link to="/mobile" className="banner-button">
-                  Shop Now
-                </Link>
-              </div>
-            </div>
-          ))}
-
-        </div>
-      </section>
-
-      {/* CATEGORIES */}
-      <section className="px-4 md:px-8 py-8">
-
-        <h2 className="text-2xl font-bold mb-6">
-          Shop by Category
-        </h2>
-
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-5">
-
-          {categories.map((category) => (
-            <Link
-              to={category.link}
-              key={category.name}
-              className="bg-white rounded-xl p-3 shadow-sm hover:shadow-lg transition group text-center"
-            >
-              <div className="h-24 overflow-hidden rounded-lg bg-gray-100">
-                <img
-                  src={category.image}
-                  alt={category.name}
-                  className="w-full h-full object-cover group-hover:scale-110 transition duration-300"
-                />
-              </div>
-
-              <h4 className="font-semibold mt-3 text-sm">
-                {category.name}
-              </h4>
-            </Link>
-          ))}
-
-        </div>
-      </section>
-
-      {/* FEATURED PRODUCTS */}
-      <section className="px-4 md:px-8 py-8">
-
-        <div className="flex flex-col sm:flex-row justify-between items-center gap-4 mb-6">
-
-          <h2 className="text-2xl font-bold">
-            Featured Products
-          </h2>
-
-          <div className="flex items-center gap-3">
-
-            <label className="text-sm font-semibold text-gray-600">
-              Sort By:
-            </label>
-
-            <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
-              className="border border-gray-300 rounded-lg px-4 py-2.5 bg-white text-sm font-medium outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
-            >
-              <option value="default">Default</option>
-              <option value="low-high">Price: Low to High</option>
-              <option value="high-low">Price: High to Low</option>
-              <option value="a-z">Name: A to Z</option>
-              <option value="z-a">Name: Z to A</option>
-              <option value="latest">Latest Arrivals</option> 
-            </select>
-
-            <Link to="/mobile" className="text-blue-600 font-semibold">
-              View All
-            </Link>
-
-          </div>
-
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
-
-          {sortedProducts.slice(0, 10).map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-
-        </div>
-
-      </section>
-
-      {/* LATEST ARRIVALS */}
-      <section className="px-4 md:px-8 py-8">
-
-        <h2 className="text-2xl font-bold mb-6">
-          Latest Arrivals
-        </h2>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
-
-          {latestProducts.slice(0, 10).map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-
-        </div>
-
-      </section>
-
-      {/* FOOTER */}
-      <footer className="bg-gray-950 text-white mt-12 px-6 py-10 text-center">
-
-        <h2 className="text-3xl font-bold">
-          TechKart
-        </h2>
-
-        <p className="text-gray-400 mt-3">
-          Your destination for the latest technology.
-        </p>
-
-        <p className="text-gray-500 mt-6 text-sm">
-          © 2026 TechKart. All rights reserved.
-        </p>
-
-      </footer>
-
-    </div>
-  );
+function sortByName(a, b) {
+  const nameA = getProductTitle(a).toLowerCase()
+  const nameB = getProductTitle(b).toLowerCase()
+  if (nameA < nameB) return -1
+  if (nameA > nameB) return 1
+  return 0
 }
 
-export default Home;
+function Home() {
+  const { products, productsLoading, productsError, refreshProducts } = useStore()
+  const [activeCategory, setActiveCategory] = useState('All')
+  const [sortBy, setSortBy] = useState('featured')
+
+  const displayedProducts = []
+  for (let i = 0; i < products.length; i++) {
+    if (activeCategory === 'All' || products[i].category === activeCategory) {
+      displayedProducts.push(products[i])
+    }
+  }
+
+  if (sortBy === 'low-high') {
+    displayedProducts.sort(function (a, b) {
+      return Number(a.price) - Number(b.price)
+    })
+  } else if (sortBy === 'high-low') {
+    displayedProducts.sort(function (a, b) {
+      return Number(b.price) - Number(a.price)
+    })
+  } else if (sortBy === 'a-z') {
+    displayedProducts.sort(sortByName)
+  } else if (sortBy === 'z-a') {
+    displayedProducts.sort(function (a, b) {
+      return sortByName(b, a)
+    })
+  } else if (sortBy === 'latest') {
+    displayedProducts.reverse()
+  }
+
+  const visibleSlice = displayedProducts.slice(0, 12)
+
+  function countByCategory(catName) {
+    let count = 0
+    for (let i = 0; i < products.length; i++) {
+      if (products[i].category === catName) {
+        count = count + 1
+      }
+    }
+    return count
+  }
+
+  return (
+    <div className="flex min-h-screen flex-col bg-[#F8F9FB]">
+      <Navbar />
+
+      <main className="flex-1">
+        <section className="mx-auto max-w-7xl px-5 pt-6 pb-10 sm:px-8 sm:pt-8">
+          <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-slate-200">
+            <img
+              src={HERO_IMAGE}
+              alt="Laptop, phone, and headphones"
+              className="h-[420px] w-full object-cover object-center sm:h-[460px]"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#F8F9FB]/95 via-[#F8F9FB]/80 to-transparent sm:via-[#F8F9FB]/60" />
+
+            <div className="absolute inset-0 flex items-center">
+              <div className="max-w-xl px-6 py-10 sm:px-12">
+                <p className="text-xs font-semibold tracking-wider text-blue-700 uppercase">
+                  TechKart Store
+                </p>
+                <h1 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-slate-900 sm:text-5xl sm:leading-[1.08]">
+                  Find your next gadget.
+                </h1>
+                <p className="mt-4 max-w-md text-sm leading-relaxed text-slate-700 sm:text-base">
+                  Browse phones, laptops, headphones, smartwatches, and accessories.
+                </p>
+                <div className="mt-7 flex flex-wrap items-center gap-3">
+                  <a
+                    href="#products"
+                    className="inline-flex h-11 items-center gap-2 rounded-lg bg-slate-900 px-6 text-sm font-semibold text-white hover:bg-blue-700"
+                  >
+                    Shop Now
+                    <ArrowRight className="h-4 w-4" />
+                  </a>
+                  <Link
+                    to="/laptops"
+                    className="inline-flex h-11 items-center rounded-lg border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-800 hover:bg-slate-50"
+                  >
+                    View Laptops
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
+          <div className="flex items-end justify-between gap-4">
+            <div>
+              <h2 className="font-display text-2xl font-bold tracking-tight text-slate-900">
+                Categories
+              </h2>
+              <p className="mt-1 text-sm text-slate-600">
+                Pick a category to browse products.
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+            {CATEGORY_LIST.map(function (cat) {
+              return (
+                <Link
+                  key={cat.slug}
+                  to={cat.path}
+                  className="group overflow-hidden rounded-xl border border-slate-200 bg-white hover:shadow-md"
+                >
+                  <div className="aspect-[4/3] w-full overflow-hidden bg-slate-100">
+                    <img
+                      src={cat.image}
+                      alt={cat.name}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                  <div className="p-3.5">
+                    <h3 className="text-sm font-semibold text-slate-900 group-hover:text-blue-700">
+                      {cat.name}
+                    </h3>
+                    <p className="mt-0.5 text-xs text-slate-500">
+                      {countByCategory(cat.name)} items
+                    </p>
+                  </div>
+                </Link>
+              )
+            })}
+          </div>
+        </section>
+
+        <section id="products" className="mx-auto max-w-7xl px-5 py-10 sm:px-8">
+          <div className="flex flex-col justify-between gap-4 border-b border-slate-200 pb-5 lg:flex-row lg:items-end">
+            <div>
+              <h2 className="font-display text-2xl font-bold tracking-tight text-slate-900">
+                All Products
+              </h2>
+              <p className="mt-1 text-sm text-slate-600">
+                Showing {visibleSlice.length} of {displayedProducts.length} products
+              </p>
+            </div>
+
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <div className="flex items-center gap-1 overflow-x-auto rounded-lg bg-slate-100 p-1">
+                {FILTER_TABS.map(function (tab) {
+                  return (
+                    <button
+                      key={tab}
+                      type="button"
+                      onClick={function () {
+                        setActiveCategory(tab)
+                      }}
+                      className={
+                        activeCategory === tab
+                          ? 'shrink-0 whitespace-nowrap rounded-md bg-white px-3 py-1.5 text-xs font-semibold text-slate-900 shadow-sm'
+                          : 'shrink-0 whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900'
+                      }
+                    >
+                      {tab}
+                    </button>
+                  )
+                })}
+              </div>
+
+              <select
+                value={sortBy}
+                onChange={function (e) {
+                  setSortBy(e.target.value)
+                }}
+                className="h-9 shrink-0 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 focus:border-blue-600 focus:outline-none"
+              >
+                <option value="featured">Sort: Featured</option>
+                <option value="latest">Latest Arrivals</option>
+                <option value="low-high">Price: Low to High</option>
+                <option value="high-low">Price: High to Low</option>
+                <option value="a-z">Name: A to Z</option>
+                <option value="z-a">Name: Z to A</option>
+              </select>
+            </div>
+          </div>
+
+          {productsLoading ? (
+            <p className="py-12 text-center text-sm text-slate-500">Loading products...</p>
+          ) : productsError ? (
+            <div className="mt-6 rounded-xl border border-rose-200 bg-rose-50 px-6 py-10 text-center">
+              <p className="text-sm font-medium text-rose-800">{productsError}</p>
+              <button
+                type="button"
+                onClick={refreshProducts}
+                className="mt-4 rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+              >
+                Retry
+              </button>
+            </div>
+          ) : visibleSlice.length === 0 ? (
+            <div className="mt-6 rounded-xl border border-slate-200 bg-white px-6 py-14 text-center">
+              <p className="text-sm text-slate-600">No products found.</p>
+            </div>
+          ) : (
+            <>
+              <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                {visibleSlice.map(function (product) {
+                  return <ProductCard key={product.id} product={product} />
+                })}
+              </div>
+
+              {activeCategory !== 'All' && (
+                <div className="mt-8 text-center">
+                  <Link
+                    to={'/' + activeCategory.toLowerCase()}
+                    className="inline-flex h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-800 hover:bg-slate-50"
+                  >
+                    View all {activeCategory}
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </div>
+              )}
+            </>
+          )}
+        </section>
+
+        <section className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
+          <div className="grid grid-cols-1 gap-6 border-t border-slate-200 pt-10 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="flex items-start gap-3">
+              <Truck className="mt-0.5 h-5 w-5 shrink-0 text-slate-700" />
+              <div>
+                <h3 className="text-sm font-semibold text-slate-900">Free Delivery</h3>
+                <p className="mt-1 text-xs text-slate-600">Free shipping on all orders.</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-slate-700" />
+              <div>
+                <h3 className="text-sm font-semibold text-slate-900">1-Year Warranty</h3>
+                <p className="mt-1 text-xs text-slate-600">Standard warranty on all products.</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <RotateCcw className="mt-0.5 h-5 w-5 shrink-0 text-slate-700" />
+              <div>
+                <h3 className="text-sm font-semibold text-slate-900">7-Day Returns</h3>
+                <p className="mt-1 text-xs text-slate-600">Easy returns within 7 days of delivery.</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <CreditCard className="mt-0.5 h-5 w-5 shrink-0 text-slate-700" />
+              <div>
+                <h3 className="text-sm font-semibold text-slate-900">Easy Payments</h3>
+                <p className="mt-1 text-xs text-slate-600">Pay with UPI, card, or cash on delivery.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <Footer />
+    </div>
+  )
+}
+
+export default Home

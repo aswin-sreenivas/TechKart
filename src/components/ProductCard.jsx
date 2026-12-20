@@ -1,188 +1,133 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import axios from "axios";
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { Heart, Plus } from 'lucide-react'
+import { useStore } from '../context/StoreContext'
+import {
+  formatPrice,
+  getProductBrand,
+  getProductStock,
+  getProductTitle,
+} from '../utils/api'
+import SafeImage from './SafeImage'
 
-function ProductCard({ product }) {
-  const nav = useNavigate();
-  const [adding, setAdding] = useState(false);
-  const [wishing, setWishing] = useState(false);
+// Shows one product card on the home page and category pages
+function ProductCard(props) {
+  const product = props.product
+  const navigate = useNavigate()
+  const store = useStore()
 
+  // Local loading states for the Add and Wishlist buttons
+  const [adding, setAdding] = useState(false)
+  const [wishing, setWishing] = useState(false)
 
-  
-  // INITIAL WISHLIST STATE (from the saved user)
-  const [wished, setWished] = useState(() => {
-    const saved = JSON.parse(localStorage.getItem("user"));
-    return (saved?.wishlist || []).some(
-      (item) => String(item.id) === String(product.id)
-    );
-  });
+  const title = getProductTitle(product)
+  const brand = getProductBrand(product)
+  const stock = getProductStock(product)
+  const wished = store.isInWishlist(product.id)
 
+  // Add 1 item of this product to the cart
+  async function handleAdd(e) {
+    e.preventDefault()
+    if (stock === 0) return
 
+    setAdding(true)
+    const result = await store.addToCart(product, 1)
+    setAdding(false)
 
-  // ADD TO CART
-  const addToCart = async () => {
-    try {
-      const currentUser = JSON.parse(localStorage.getItem("user"));
-
-
-
-      // CHECK LOGIN
-      if (!currentUser) {
-        alert("Please login first");
-        nav("/login");
-        return;
-      }
-
-      setAdding(true);
-
-      // GET USER
-      const response = await axios.get(
-        `http://localhost:3000/users/${currentUser.id}`
-      );
-
-      const user = response.data;
-      const cart = user.cart || [];
-
-      // CHECK EXISTING PRODUCT
-      const existing = cart.find(
-        (item) => String(item.id) === String(product.id)
-      );
-
-      if (existing) {
-        existing.quantity += 1;
-      } else {
-        cart.push({
-          ...product,
-          quantity: 1,
-        });
-      }
-
-      // UPDATE DATABASE
-      const updateResponse = await axios.patch(
-        `http://localhost:3000/users/${user.id}`,
-        { cart: cart }
-      );
-
-      // UPDATE LOCAL STORAGE
-      localStorage.setItem("user", JSON.stringify(updateResponse.data));
-
-      alert("Product added to cart!");
-    } catch (error) {
-      console.log("Add to cart error:", error);
-      alert("Unable to add product to cart.");
-    } finally {
-      setAdding(false);
+    // Go to login page if user is not signed in
+    if (result && result.requiresAuth) {
+      navigate('/login')
     }
-  };
+  }
 
-  // ADD / REMOVE WISHLIST
-  const toggleWishlist = async () => {
-    try {
-      const currentUser = JSON.parse(localStorage.getItem("user"));
+  // Save or remove this product from wishlist
+  async function handleWish(e) {
+    e.preventDefault()
+    setWishing(true)
+    const result = await store.toggleWishlist(product)
+    setWishing(false)
 
-      // CHECK LOGIN
-      if (!currentUser) {
-        alert("Please login first");
-        nav("/login");
-        return;
-      }
-
-      setWishing(true);
-
-      // GET USER
-      const response = await axios.get(
-        `http://localhost:3000/users/${currentUser.id}`
-      );
-
-      const user = response.data;
-      const wishlist = user.wishlist || [];
-
-      const isSaved = wishlist.some(
-        (item) => String(item.id) === String(product.id)
-      );
-
-      const updatedWishlist = isSaved
-        ? wishlist.filter((item) => String(item.id) !== String(product.id))
-        : [...wishlist, product];
-
-      // UPDATE DATABASE
-      const updateResponse = await axios.patch(
-        `http://localhost:3000/users/${user.id}`,
-        { wishlist: updatedWishlist }
-      );
-
-      // UPDATE LOCAL STORAGE
-      localStorage.setItem("user", JSON.stringify(updateResponse.data));
-
-      setWished(!isSaved);
-    } catch (error) {
-      console.log("Wishlist error:", error);
-      alert("Unable to update wishlist.");
-    } finally {
-      setWishing(false);
+    if (result && result.requiresAuth) {
+      navigate('/login')
     }
-  };
+  }
+
+  let stockText = null
+  if (stock === 0) {
+    stockText = <p className="text-xs font-medium text-rose-600">Out of stock</p>
+  } else if (stock <= 5) {
+    stockText = <p className="text-xs font-medium text-amber-700">Only {stock} left</p>
+  }
+
+  let addButtonText = 'Add'
+  if (adding) {
+    addButtonText = 'Adding'
+  } else if (stock === 0) {
+    addButtonText = 'Sold out'
+  }
+
+  let wishClass = 'absolute top-3 right-3 flex h-9 w-9 items-center justify-center rounded-full bg-white shadow-sm disabled:opacity-50 '
+  if (wished) {
+    wishClass = wishClass + 'text-rose-600'
+  } else {
+    wishClass = wishClass + 'text-slate-600 hover:text-rose-600'
+  }
 
   return (
-    <div className="h-full flex flex-col bg-white rounded-2xl overflow-hidden border border-slate-200 hover:shadow-lg hover:shadow-blue-900/5 transition duration-300">
-      {/* PRODUCT IMAGE */}
-      <div className="h-48 bg-slate-50 relative shrink-0">
-        <Link to={`/product/${product.id}`} className="block w-full h-full">
-          <img
+    <article className="group flex h-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white hover:shadow-md">
+      <div className="relative aspect-[4/3] w-full overflow-hidden bg-slate-100">
+        <Link to={'/product/' + product.id} className="block h-full w-full">
+          <SafeImage
             src={product.image}
-            alt={product.name}
-            className="w-full h-full object-contain p-4"
+            alt={title}
+            category={product.category}
+            className="h-full w-full object-cover"
           />
         </Link>
 
-        {/* WISHLIST BUTTON */}
         <button
-          onClick={toggleWishlist}
+          type="button"
+          onClick={handleWish}
           disabled={wishing}
-          aria-label={wished ? "Remove from wishlist" : "Add to wishlist"}
-          aria-pressed={wished}
-          title={wished ? "Remove from wishlist" : "Add to wishlist"}
-          className={`absolute top-3 right-3 w-9 h-9 flex items-center justify-center rounded-full bg-white border border-slate-200 text-xl leading-none transition disabled:opacity-50 ${
-            wished ? "text-red-500" : "text-slate-400 hover:text-red-500"
-          }`}
+          aria-label="Wishlist"
+          className={wishClass}
         >
-          {wished ? "♥" : "♡"}
+          <Heart className={wished ? 'h-4 w-4 fill-current' : 'h-4 w-4'} />
         </button>
       </div>
 
-      {/* PRODUCT DETAILS */}
-      <div className="flex-1 flex flex-col p-4">
-        <p className="text-xs text-blue-600 font-semibold">
-          {product.category}
+      <div className="flex flex-1 flex-col p-4">
+        <p className="text-xs text-slate-500">
+          {brand} · {product.category}
         </p>
 
-        <Link to={`/product/${product.id}`}>
-          <h2 className="text-base font-bold text-slate-900 mt-1 leading-snug line-clamp-2 hover:text-blue-600 transition">
-            {product.name}
-          </h2>
+        <Link to={'/product/' + product.id} className="mt-1">
+          <h3 className="line-clamp-2 text-[15px] font-semibold leading-snug text-slate-900 group-hover:text-blue-700">
+            {title}
+          </h3>
         </Link>
 
-        <p className="text-slate-500 text-sm mt-2 line-clamp-2">
-          {product.description}
-        </p>
-
-        {/* PRICE + BUTTON stay pinned to the bottom so all cards line up */}
-        <div className="mt-auto pt-4">
-          <h3 className="text-xl font-extrabold text-slate-900">
-            ₹{Number(product.price).toLocaleString("en-IN")}
-          </h3>
+        <div className="mt-auto flex items-end justify-between gap-3 pt-4">
+          <div>
+            <p className="text-base font-bold text-slate-900">
+              {formatPrice(product.price)}
+            </p>
+            {stockText}
+          </div>
 
           <button
-            onClick={addToCart}
-            disabled={adding}
-            className="w-full bg-blue-600 text-white py-2.5 rounded-xl mt-3 font-semibold hover:bg-blue-700 transition disabled:opacity-50"
+            type="button"
+            onClick={handleAdd}
+            disabled={adding || stock === 0}
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-slate-900 px-3 text-xs font-semibold text-white hover:bg-blue-700 disabled:bg-slate-200 disabled:text-slate-500"
           >
-            {adding ? "Adding..." : "Add to cart"}
+            <Plus className="h-3.5 w-3.5" />
+            <span>{addButtonText}</span>
           </button>
         </div>
       </div>
-    </div>
-  );
+    </article>
+  )
 }
 
-export default ProductCard;
+export default ProductCard

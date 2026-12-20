@@ -1,18 +1,19 @@
-import { Navigate } from "react-router-dom";
+import { Navigate } from 'react-router-dom'
+import { useStore } from '../../context/StoreContext'
 
-function Adminroute({ children }) {
+// Protects /admin pages so only admin users can open them
+function Adminroute(props) {
+  const store = useStore()
 
-  const user = JSON.parse(localStorage.getItem("user"));
-
-  if (!user) {
-    return <Navigate to="/login" replace />;
+  if (!store.user) {
+    return <Navigate to="/login" replace={true} />
   }
 
-  if (user.Role !== "admin") {
-    return <Navigate to="/" replace />;
+  if (!store.isAdmin) {
+    return <Navigate to="/" replace={true} />
   }
 
-  return children;
+  return props.children
 }
 
-export default Adminroute;
+export default Adminroute
