@@ -1,0 +1,455 @@
+{
+  "users": [
+    {
+      "id": "1",
+      "name": "Aswin",
+      "email": "aswin@gmail.com",
+      "password": "Aswin@2111",
+      "Cart": [],
+      "wishlist": [],
+      "Role": "user"
+    },
+    {
+      "id": "-MjZtkiA0QI",
+      "name": "gopi",
+      "email": "gopi@gmail.com",
+      "password": "gopi@2111",
+      "Cart": [],
+      "wishlist": [],
+      "Role": "admin"
+    },
+    {
+      "id": "8iWfPB7IIIc",
+      "name": "Arjun",
+      "email": "Arjun@gmail.com",
+      "password": "Arjun123",
+      "Cart": [],
+      "wishlist": [],
+      "Role": "user"
+    },
+    {
+      "id": "CORX5Itm0Fc",
+      "name": "aswin",
+      "email": "aswin@gmail.com",
+      "password": "aswin123",
+      "Cart": [],
+      "wishlist": [],
+      "Role": "user"
+    },
+    {
+      "name": "aswin",
+      "email": "aswin@gmail.com",
+      "password": "aswin123",
+      "Cart": [],
+      "cart": [],
+      "wishlist": [],
+      "Role": "user",
+      "isblocked": false,
+      "id": "-mylMREsf8U"
+    }
+  ],
+  "products": [
+    {
+      "id": "2",
+      "name": "Samsung Galaxy S25",
+      "category": "Mobiles",
+      "price": 79999,
+      "image": "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600",
+      "description": "Samsung flagship smartphone.",
+      "brand": "Samsung"
+    },
+    {
+      "id": "3",
+      "name": "iPhone 15",
+      "category": "Mobiles",
+      "price": 59999,
+      "image": "https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=600",
+      "description": "Apple iPhone 15."
+    },
+    {
+      "id": "4",
+      "name": "OnePlus 13",
+      "category": "Mobiles",
+      "price": 64999,
+      "image": "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600",
+      "description": "OnePlus flagship smartphone."
+    },
+    {
+      "id": "5",
+      "name": "Google Pixel 9",
+      "category": "Mobiles",
+      "price": 74999,
+      "image": "https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=600",
+      "description": "Google Pixel with advanced photography."
+    },
+    {
+      "id": "6",
+      "name": "Samsung Galaxy A55",
+      "category": "Mobiles",
+      "price": 36999,
+      "image": "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600",
+      "description": "Samsung mid-range smartphone."
+    },
+    {
+      "id": "7",
+      "name": "Redmi Note 14 Pro",
+      "category": "Mobiles",
+      "price": 24999,
+      "image": "https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=600",
+      "description": "Redmi smartphone with AMOLED display."
+    },
+    {
+      "id": "8",
+      "name": "Nothing Phone 3",
+      "category": "Mobiles",
+      "price": 54999,
+      "image": "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600",
+      "description": "Nothing smartphone with unique design."
+    },
+    {
+      "id": "9",
+      "name": "Vivo V40",
+      "category": "Mobiles",
+      "price": 34999,
+      "image": "https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=600",
+      "description": "Vivo smartphone with portrait camera."
+    },
+    {
+      "id": "10",
+      "name": "Motorola Edge 50",
+      "category": "Mobiles",
+      "price": 29999,
+      "image": "https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=600",
+      "description": "Motorola Edge smartphone."
+    },
+    {
+      "id": "11",
+      "name": "HP Victus Gaming Laptop",
+      "category": "Laptops",
+      "price": 65999,
+      "image": "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=600",
+      "description": "Powerful gaming laptop."
+    },
+    {
+      "id": "12",
+      "name": "Dell Inspiron 15",
+      "category": "Laptops",
+      "price": 52999,
+      "image": "https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?w=600",
+      "description": "Laptop for everyday productivity."
+    },
+    {
+      "id": "13",
+      "name": "MacBook Air M3",
+      "category": "Laptops",
+      "price": 99999,
+      "image": "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=600",
+      "description": "Apple MacBook Air with M3 chip."
+    },
+    {
+      "id": "14",
+      "name": "ASUS ROG Strix",
+      "category": "Laptops",
+      "price": 129999,
+      "image": "https://images.unsplash.com/photo-1593642632823-8f785ba67e45?w=600",
+      "description": "High-performance gaming laptop."
+    },
+    {
+      "id": "15",
+      "name": "Lenovo IdeaPad Slim",
+      "category": "Laptops",
+      "price": 45999,
+      "image": "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=600",
+      "description": "Slim laptop for students."
+    },
+    {
+      "id": "16",
+      "name": "Acer Nitro V",
+      "category": "Laptops",
+      "price": 74999,
+      "image": "https://images.unsplash.com/photo-1593642632823-8f785ba67e45?w=600",
+      "description": "Gaming laptop with dedicated graphics."
+    },
+    {
+      "id": "17",
+      "name": "MSI Thin 15",
+      "category": "Laptops",
+      "price": 69999,
+      "image": "https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?w=600",
+      "description": "Thin gaming and productivity laptop."
+    },
+    {
+      "id": "18",
+      "name": "HP Pavilion 14",
+      "category": "Laptops",
+      "price": 58999,
+      "image": "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=600",
+      "description": "Everyday laptop with premium design."
+    },
+    {
+      "id": "19",
+      "name": "ASUS Zenbook 14",
+      "category": "Laptops",
+      "price": 89999,
+      "image": "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=600",
+      "description": "Lightweight premium ultrabook."
+    },
+    {
+      "id": "20",
+      "name": "Lenovo LOQ Gaming",
+      "category": "Laptops",
+      "price": 79999,
+      "image": "https://images.unsplash.com/photo-1593642632823-8f785ba67e45?w=600",
+      "description": "Gaming laptop for high performance."
+    },
+    {
+      "id": "21",
+      "name": "Sony WH-1000XM5",
+      "category": "Audio",
+      "price": 24999,
+      "image": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600",
+      "description": "Premium noise cancelling headphones."
+    },
+    {
+      "id": "22",
+      "name": "JBL Tune 770NC",
+      "category": "Audio",
+      "price": 6999,
+      "image": "https://images.unsplash.com/photo-1546435770-a3e426bf472b?w=600",
+      "description": "Wireless noise cancelling headphones."
+    },
+    {
+      "id": "23",
+      "name": "Apple AirPods Pro",
+      "category": "Audio",
+      "price": 24999,
+      "image": "https://images.unsplash.com/photo-1606220945770-b5b6c2c55bf1?w=600",
+      "description": "Premium wireless earbuds."
+    },
+    {
+      "id": "24",
+      "name": "boAt Rockerz 450",
+      "category": "Audio",
+      "price": 1499,
+      "image": "https://images.unsplash.com/photo-1546435770-a3e426bf472b?w=600",
+      "description": "Wireless over-ear headphones."
+    },
+    {
+      "id": "25",
+      "name": "JBL Flip 6",
+      "category": "Audio",
+      "price": 9999,
+      "image": "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=600",
+      "description": "Portable Bluetooth speaker."
+    },
+    {
+      "id": "26",
+      "name": "Sony WF-1000XM5",
+      "category": "Audio",
+      "price": 19999,
+      "image": "https://images.unsplash.com/photo-1606220945770-b5b6c2c55bf1?w=600",
+      "description": "Noise cancelling wireless earbuds."
+    },
+    {
+      "id": "27",
+      "name": "boAt Airdopes 141",
+      "category": "Audio",
+      "price": 1299,
+      "image": "https://images.unsplash.com/photo-1606220945770-b5b6c2c55bf1?w=600",
+      "description": "Affordable wireless earbuds."
+    },
+    {
+      "id": "28",
+      "name": "Marshall Emberton",
+      "category": "Audio",
+      "price": 14999,
+      "image": "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=600",
+      "description": "Premium portable Bluetooth speaker."
+    },
+    {
+      "id": "29",
+      "name": "Sennheiser HD 450BT",
+      "category": "Audio",
+      "price": 8999,
+      "image": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600",
+      "description": "Wireless headphones with rich sound."
+    },
+    {
+      "id": "30",
+      "name": "Samsung Galaxy Buds",
+      "category": "Audio",
+      "price": 8999,
+      "image": "https://images.unsplash.com/photo-1606220945770-b5b6c2c55bf1?w=600",
+      "description": "Compact wireless earbuds."
+    },
+    {
+      "id": "31",
+      "name": "Apple Watch Series 10",
+      "category": "Watches",
+      "price": 46999,
+      "image": "https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=600",
+      "description": "Apple smartwatch with health features."
+    },
+    {
+      "id": "32",
+      "name": "Samsung Galaxy Watch 7",
+      "category": "Watches",
+      "price": 29999,
+      "image": "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600",
+      "description": "Samsung smartwatch."
+    },
+    {
+      "id": "33",
+      "name": "Apple Watch Ultra 2",
+      "category": "Watches",
+      "price": 89999,
+      "image": "https://images.unsplash.com/photo-1434493789847-2f02dc6ca35d?w=600",
+      "description": "Rugged premium smartwatch."
+    },
+    {
+      "id": "34",
+      "name": "Noise ColorFit Pro",
+      "category": "Watches",
+      "price": 2999,
+      "image": "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600",
+      "description": "Fitness smartwatch."
+    },
+    {
+      "id": "35",
+      "name": "Fire-Boltt Phoenix",
+      "category": "Watches",
+      "price": 1999,
+      "image": "https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=600",
+      "description": "Smartwatch with activity tracking."
+    },
+    {
+      "id": "36",
+      "name": "Amazfit GTR 4",
+      "category": "Watches",
+      "price": 10999,
+      "image": "https://images.unsplash.com/photo-1434493789847-2f02dc6ca35d?w=600",
+      "description": "Smart fitness watch."
+    },
+    {
+      "id": "37",
+      "name": "Titan Smart 3",
+      "category": "Watches",
+      "price": 7999,
+      "image": "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600",
+      "description": "Titan smartwatch."
+    },
+    {
+      "id": "38",
+      "name": "Garmin Forerunner",
+      "category": "Watches",
+      "price": 24999,
+      "image": "https://images.unsplash.com/photo-1434493789847-2f02dc6ca35d?w=600",
+      "description": "Sports and fitness GPS watch."
+    },
+    {
+      "id": "39",
+      "name": "Fossil Gen 6",
+      "category": "Watches",
+      "price": 18999,
+      "image": "https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=600",
+      "description": "Classic-style smartwatch."
+    },
+    {
+      "id": "40",
+      "name": "Realme Watch 3",
+      "category": "Watches",
+      "price": 3499,
+      "image": "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600",
+      "description": "Affordable fitness smartwatch."
+    },
+    {
+      "id": "41",
+      "name": "Logitech Wireless Mouse",
+      "category": "Accessories",
+      "price": 999,
+      "image": "https://images.unsplash.com/photo-1527814050087-3793815479db?w=600",
+      "description": "Wireless computer mouse."
+    },
+    {
+      "id": "42",
+      "name": "Mechanical Gaming Keyboard",
+      "category": "Accessories",
+      "price": 3999,
+      "image": "https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=600",
+      "description": "RGB mechanical gaming keyboard."
+    },
+    {
+      "id": "43",
+      "name": "Laptop Backpack",
+      "category": "Accessories",
+      "price": 1999,
+      "image": "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=600",
+      "description": "Premium laptop backpack."
+    },
+    {
+      "id": "44",
+      "name": "USB-C Hub",
+      "category": "Accessories",
+      "price": 2499,
+      "image": "https://images.unsplash.com/photo-1625842268584-8f3296236761?w=600",
+      "description": "Multi-port USB-C adapter."
+    },
+    {
+      "id": "45",
+      "name": "Wireless Charger",
+      "category": "Accessories",
+      "price": 1499,
+      "image": "https://images.unsplash.com/photo-1609592424841-ec8f0b2f9d4d?w=600",
+      "description": "Fast wireless charging pad."
+    },
+    {
+      "id": "46",
+      "name": "Gaming Mouse Pad",
+      "category": "Accessories",
+      "price": 799,
+      "image": "https://images.unsplash.com/photo-1615663245857-ac93bb7c39e7?w=600",
+      "description": "Large gaming mouse pad."
+    },
+    {
+      "id": "47",
+      "name": "Laptop Stand",
+      "category": "Accessories",
+      "price": 1299,
+      "image": "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=600",
+      "description": "Adjustable aluminium laptop stand."
+    },
+    {
+      "id": "48",
+      "name": "Bluetooth Keyboard",
+      "category": "Accessories",
+      "price": 1799,
+      "image": "https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=600",
+      "description": "Compact wireless keyboard."
+    },
+    {
+      "id": "49",
+      "name": "Phone Stand",
+      "category": "Accessories",
+      "price": 499,
+      "image": "https://images.unsplash.com/photo-1583394838336-acd977736f90?w=600",
+      "description": "Adjustable mobile phone stand."
+    },
+    {
+      "id": "50",
+      "name": "Portable SSD",
+      "category": "Accessories",
+      "price": 5999,
+      "image": "https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?w=600",
+      "description": "Portable external storage drive."
+    },
+    {
+      "title": "MSI LAP",
+      "price": 45666,
+      "category": "Laptops",
+      "brand": "MSI",
+      "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ9l8xlxaEuJ8RSAqtPuO2pZ_lOSSg6fxYuaZnfc9jPfA&s=10",
+      "id": "Ew_YIwRDdZs"
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
+}

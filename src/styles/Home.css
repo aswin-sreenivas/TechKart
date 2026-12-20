@@ -1,0 +1,342 @@
+
+/* ==============================
+   GLOBAL STYLING
+============================== */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Inter", "Segoe UI", sans-serif;
+  background: #f5f8ff;
+  color: #172554;
+}
+
+.home {
+  min-height: 100vh;
+  background: #f5f8ff;
+}
+
+/* ==============================
+   HERO BANNERS
+============================== */
+
+.home section:first-of-type {
+  padding: 35px 6%;
+}
+
+.home section:first-of-type > div {
+  gap: 22px;
+}
+
+.home section:first-of-type > div > div {
+  height: 300px;
+  border-radius: 18px;
+  background: #123b7a;
+  box-shadow: 0 8px 25px rgba(18, 59, 122, 0.12);
+}
+
+.home section:first-of-type img {
+  transition: transform 0.7s ease;
+}
+
+.home section:first-of-type > div > div:hover img {
+  transform: scale(1.07);
+}
+
+.home section:first-of-type h1 {
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.home section:first-of-type h2 {
+  color: #93c5fd;
+  font-size: 21px;
+}
+
+.home section:first-of-type a {
+  background: white;
+  color: #155eef;
+  padding: 11px 22px;
+  border-radius: 8px;
+  font-size: 14px;
+  transition: 0.3s ease;
+}
+
+.home section:first-of-type a:hover {
+  background: #dbeafe;
+  transform: translateY(-2px);
+}
+
+/* ==============================
+   SECTION HEADINGS
+============================== */
+
+.home section h2 {
+  color: #123b7a;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+/* ==============================
+   CATEGORY CARDS
+============================== */
+
+.home section:nth-of-type(2) a {
+  border: 1px solid #e5edfb;
+  border-radius: 14px;
+  padding: 12px;
+  background: white;
+  box-shadow: 0 3px 12px rgba(15, 40, 90, 0.04);
+  transition: all 0.3s ease;
+}
+
+.home section:nth-of-type(2) a:hover {
+  transform: translateY(-6px);
+  border-color: #155eef;
+  box-shadow: 0 12px 25px rgba(21, 94, 239, 0.12);
+}
+
+.home section:nth-of-type(2) a > div {
+  height: 110px;
+  border-radius: 10px;
+  background: #eff6ff;
+}
+
+.home section:nth-of-type(2) img {
+  transition: transform 0.4s ease;
+}
+
+.home section:nth-of-type(2) a:hover img {
+  transform: scale(1.08);
+}
+
+.home section:nth-of-type(2) h4 {
+  color: #1e3a8a;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* ==============================
+   FEATURED & LATEST PRODUCTS
+============================== */
+
+.home section:nth-of-type(3),
+.home section:nth-of-type(4) {
+  padding-top: 35px;
+  padding-bottom: 35px;
+}
+
+.home section:nth-of-type(3) > div:first-child,
+.home section:nth-of-type(4) > div:first-child {
+  margin-bottom: 25px;
+}
+
+.home section:nth-of-type(3) a {
+  color: #155eef;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.home section:nth-of-type(3) a:hover {
+  color: #123b7a;
+}
+
+/* ==============================
+   FOOTER
+============================== */
+
+.home footer {
+  background: #102b55;
+  border-top: 4px solid #155eef;
+  padding: 55px 20px;
+}
+
+.home footer h2 {
+  color: white;
+  font-size: 30px;
+  font-weight: 800;
+}
+
+.home footer p {
+  color: #cbd5e1;
+}
+
+/* ==============================
+   RESPONSIVE DESIGN
+============================== */
+
+@media (max-width: 768px) {
+
+  .home section:first-of-type {
+    padding: 20px 5%;
+  }
+
+  .home section:first-of-type > div > div {
+    height: 250px;
+  }
+
+  .home section:first-of-type h1 {
+    font-size: 24px;
+  }
+
+  .home section:nth-of-type(2),
+  .home section:nth-of-type(3),
+  .home section:nth-of-type(4) {
+    padding: 30px 5%;
+  }
+
+}
+
+@media (max-width: 480px) {
+
+  .home section:first-of-type > div > div {
+    height: 230px;
+  }
+
+  .home section:first-of-type h1 {
+    font-size: 22px;
+  }
+
+  .home section:nth-of-type(2) a > div {
+    height: 95px;
+  }
+
+}
+
+/* HORIZONTAL BANNER SCROLL */
+
+.banner-section {
+  padding: 30px 6%;
+  overflow: hidden;
+}
+
+.banner-scroll {
+  display: flex;
+  gap: 22px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  padding-bottom: 15px;
+  scrollbar-width: thin;
+  scrollbar-color: #155eef #e5edfb;
+}
+
+.banner-scroll::-webkit-scrollbar {
+  height: 7px;
+}
+
+.banner-scroll::-webkit-scrollbar-track {
+  background: #e5edfb;
+  border-radius: 10px;
+}
+
+.banner-scroll::-webkit-scrollbar-thumb {
+  background: #155eef;
+  border-radius: 10px;
+}
+
+.banner-card {
+  position: relative;
+  flex: 0 0 85%;
+  height: 340px;
+  border-radius: 18px;
+  overflow: hidden;
+  background-size: cover;
+  background-position: center;
+  scroll-snap-align: start;
+  display: flex;
+  align-items: center;
+}
+
+.banner-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(10, 35, 85, 0.92),
+    rgba(10, 35, 85, 0.45),
+    rgba(10, 35, 85, 0.1)
+  );
+}
+
+.banner-content {
+  position: relative;
+  z-index: 2;
+  padding: 45px;
+  color: white;
+}
+
+.banner-content h1 {
+  font-size: 38px;
+  font-weight: 800;
+  margin-bottom: 12px;
+}
+
+.banner-content p {
+  font-size: 17px;
+  color: #e2e8f0;
+}
+
+.banner-content h2 {
+  color: #93c5fd;
+  font-size: 24px;
+  font-weight: 800;
+  margin-top: 15px;
+}
+
+.banner-button {
+  display: inline-block;
+  margin-top: 22px;
+  padding: 12px 25px;
+  background: white;
+  color: #155eef;
+  border-radius: 8px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: 0.3s;
+}
+
+.banner-button:hover {
+  background: #dbeafe;
+  transform: translateY(-3px);
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+  .banner-card {
+    flex: 0 0 92%;
+    height: 280px;
+  }
+
+  .banner-content {
+    padding: 25px;
+  }
+
+  .banner-content h1 {
+    font-size: 27px;
+  }
+
+  .banner-content h2 {
+    font-size: 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .banner-card {
+    flex: 0 0 95%;
+    height: 240px;
+  }
+
+  .banner-content {
+    padding: 20px;
+  }
+
+  .banner-content h1 {
+    font-size: 23px;
+  }
+}
