@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react'
-import { Download, Eye, Search, X } from 'lucide-react'
+import { Eye, Search, X } from 'lucide-react'
 import SafeImage from '../../components/SafeImage'
 import { useStore } from '../../context/StoreContext'
 import {
   api,
-  exportToCsv,
   formatDate,
   formatPrice,
   ORDER_STATUSES,
@@ -89,28 +88,6 @@ function ManageOrders() {
     }
   }
 
-  function handleExport() {
-    const rows = []
-    for (let i = 0; i < filtered.length; i++) {
-      const o = filtered[i]
-      rows.push([
-        o.id,
-        formatDate(o.createdAt),
-        o.customerName,
-        o.customerEmail,
-        o.paymentMethod,
-        o.status,
-        Number(o.total) || 0,
-      ])
-    }
-    exportToCsv(
-      'techkart-orders.csv',
-      ['Order ID', 'Date', 'Customer', 'Email', 'Payment', 'Status', 'Total (INR)'],
-      rows
-    )
-    store.notify('Exported CSV.', 'info')
-  }
-
   let revenueShown = 0
   for (let i = 0; i < filtered.length; i++) {
     if (filtered[i].status !== 'Cancelled') {
@@ -129,15 +106,6 @@ function ManageOrders() {
             {filtered.length} orders · {formatPrice(revenueShown)} total
           </p>
         </div>
-
-        <button
-          type="button"
-          onClick={handleExport}
-          className="inline-flex h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-        >
-          <Download className="h-3.5 w-3.5" />
-          Export CSV
-        </button>
       </div>
 
       <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 lg:flex-row lg:items-center lg:justify-between">

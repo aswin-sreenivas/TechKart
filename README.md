@@ -15,8 +15,8 @@ TechKart is an electronics e-commerce web app built with React, Vite, Tailwind C
 
 **Admin Side (`/admin`)**
 - Dashboard with basic stats and recent orders
-- Manage products (add, edit, delete, search, filter, export CSV)
-- Manage orders (update status, view details, export CSV)
+- Manage products (add, edit, delete, search, filter)
+- Manage orders (update status, view details)
 - Manage users (change role, block/unblock, delete)
 
 ## Folder Structure
@@ -79,7 +79,7 @@ TechKart is an electronics e-commerce web app built with React, Vite, Tailwind C
    ```
    Open `http://localhost:3000`.
 
-By default, `src/utils/api.js` loads data from `db.json` and saves updates in `localStorage` (`techkart_db_v1`).
+By default, `src/utils/api.js` loads data from `db.json` and saves updates in `localStorage` (`techkart_db_v2`).
 
 ### Optional: Run with `json-server`
 If you want changes saved directly to `db.json`:
@@ -95,7 +95,8 @@ If you want changes saved directly to `db.json`:
    (Windows PowerShell: `$env:VITE_API_URL="http://localhost:3001"; npm run dev`)
 
 ### Sample Login
-Check `db.json` under `users` for the sample user and admin email/password.
+- User: `user@gmail.com` / `user123`
+- Admin: `admin@gmail.com` / `admin123`
 
 ### Other Commands
 ```bash

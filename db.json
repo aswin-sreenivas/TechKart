@@ -46,6 +46,26 @@
       "Role": "user",
       "isblocked": false,
       "id": "-mylMREsf8U"
+    },
+    {
+      "id": "demo-user",
+      "name": "User",
+      "email": "user@gmail.com",
+      "password": "user123",
+      "cart": [],
+      "wishlist": [],
+      "Role": "user",
+      "isblocked": false
+    },
+    {
+      "id": "demo-admin",
+      "name": "Admin",
+      "email": "admin@gmail.com",
+      "password": "admin123",
+      "cart": [],
+      "wishlist": [],
+      "Role": "admin",
+      "isblocked": false
     }
   ],
   "products": [

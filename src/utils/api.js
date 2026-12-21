@@ -2,7 +2,7 @@ import axios from 'axios'
 import seedData from '../../db.json'
 
 const API_URL = import.meta.env.VITE_API_URL || ''
-const DB_KEY = 'techkart_db_v1'
+const DB_KEY = 'techkart_db_v2'
 
 const remote = API_URL ? axios.create({ baseURL: API_URL }) : null
 
@@ -315,27 +315,6 @@ export function formatDate(dateText) {
   const d = new Date(dateText)
   if (isNaN(d.getTime())) return '-'
   return d.toDateString()
-}
-
-export function exportToCsv(filename, headers, rows) {
-  function fixCell(val) {
-    let text = ''
-    if (val !== null && val !== undefined) text = String(val)
-    text = text.replace(/"/g, '""')
-    return '"' + text + '"'
-  }
-
-  const lines = []
-  lines.push(headers.map(fixCell).join(','))
-  for (let i = 0; i < rows.length; i++) {
-    lines.push(rows[i].map(fixCell).join(','))
-  }
-
-  const csvData = lines.join('\n')
-  const a = document.createElement('a')
-  a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csvData)
-  a.download = filename
-  a.click()
 }
 
 export const ORDER_STATUSES = ['Pending', 'Confirmed', 'Shipped', 'Delivered', 'Cancelled']
